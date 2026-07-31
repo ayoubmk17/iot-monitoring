@@ -1,0 +1,48 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: iot-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: iot-backend
+    environment:
+      - PORT=3001
+      - MONGODB_URI=mongodb://mongo:27017/iot_monitoring
+      - MQTT_URL=mqtt://mqtt:1883
+      - MQTT_TOPIC=iot/humidity
+    ports:
+      - "3001:3001"
+    depends_on:
+      - mongo
+      - mqtt
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: iot-mongo
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: iot-mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  mosquitto-data:
+  mosquitto-log:
